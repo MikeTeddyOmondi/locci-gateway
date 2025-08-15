@@ -1,0 +1,67 @@
+{
+  "server": {
+    "bind_address": "127.0.0.1:5454",
+    "timeout_seconds": 30,
+    "max_request_size": 1048576
+  },
+  "auth": {
+    "jwt_secret": "your-super-secret-jwt-key-change-this",
+    "default_rate_limit": {
+      "requests_per_minute": 60,
+      "burst": 10,
+      "window_seconds": 60
+    },
+    "api_keys": {
+      "demo-key-123": {
+        "name": "Demo Application",
+        "permissions": ["users:read"],
+        "rate_limit": {
+          "requests_per_minute": 50,
+          "burst": 10,
+          "window_seconds": 60
+        }
+      }
+    }
+  },
+  "redis": {
+    "url": "redis://127.0.0.1:6379",
+    "connection_pool_size": 10
+  },
+  "routes": {
+    "todos_api": {
+      "path": "/api/todos",
+      "methods": ["GET", "POST"],
+      "auth": {
+        "required": true,
+        "auth_type": "jwt",
+        "permissions": ["users:read", "users:write"]
+      },
+      "rate_limit": {
+        "requests_per_minute": 100,
+        "burst": 20
+      },
+      "circuit_breaker": {
+        "failure_threshold": 5,
+        "timeout_seconds": 30,
+        "recovery_timeout_seconds": 60
+      },
+      "backends": [
+        {
+          "url": "http://127.0.0.1:5000",
+          "weight": 1,
+          "health_check_path": "/health",
+          "timeout_seconds": 30
+        },
+        {
+          "url": "http://127.0.0.1:5001",
+          "weight": 1,
+          "health_check_path": "/health",
+          "timeout_seconds": 30
+        }
+      ],
+      "load_balancing": {
+        "strategy": "round_robin"
+      }
+    }
+  }
+}
